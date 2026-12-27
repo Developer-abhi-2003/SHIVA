@@ -78,3 +78,16 @@ def test_unknown_command():
     assert response == (
         "Sorry, I don't understand that command yet."
     )
+
+
+# Test empty and whitespace-only inputs
+@pytest.mark.parametrize(
+    "user_input",
+    ["", " ", "\t", "\n"]
+)
+def test_empty_or_whitespace_command(user_input):
+    response = process_command(user_input)
+
+    assert response == (
+        "Sorry, I don't understand that command yet."
+    )
