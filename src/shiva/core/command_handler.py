@@ -7,6 +7,7 @@ Handles commands through a structured command registry.
 from datetime import datetime
 from dataclasses import dataclass
 from collections.abc import Callable
+from shiva.skills.app_launcher import open_application
 
 
 # Define the structure of a command
@@ -62,6 +63,13 @@ def handle_help() -> str:
         )
 
     lines.append("  exit, quit, bye - Close SHIVA")
+
+    lines.append(
+        "  open <application> - Open an approved Windows application"
+    )
+    lines.append(
+        "  Approved applications: notepad, calculator, paint"
+    )
 
     return "\n".join(lines)
 
@@ -131,11 +139,33 @@ COMMAND_LOOKUP = build_command_lookup()
 
 
 # Process user commands
+
 def process_command(command: str) -> str:
+    """Normalize and process user commands."""
 
     command = " ".join(command.strip().lower().split())
-    command = command.rstrip("?!.,")
+    command = command.rstrip("?!.")
 
+    # Handle incomplete application commands.
+    if command in ("open", "launch", "start"):
+        return "Please specify an application name."
+
+    # Handle application-launching commands.
+    if command.startswith(("open ", "launch ", "start ")):
+        return open_application(command)
+
+    # Handle direct application names.
+    if command in (
+        "notepad",
+        "text editor",
+        "calculator",
+        "calc",
+        "paint",
+        "mspaint",
+    ):
+        return open_application(command)
+
+    # Handle existing registered commands.
     handler = COMMAND_LOOKUP.get(command)
 
     if handler is not None:
