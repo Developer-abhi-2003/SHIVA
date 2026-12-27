@@ -1,56 +1,143 @@
 
 """
 SHIVA - Command Handler
-Handles user commands and conversational responses.
+Handles commands through a structured command registry.
 """
 
 from datetime import datetime
+from dataclasses import dataclass
+from collections.abc import Callable
 
 
-def process_command(command: str) -> str:
-    """Process user input and return an appropriate response."""
+# Define the structure of a command
+@dataclass(frozen=True)
+class Command:
+    handler: Callable[[], str]
+    description: str
+    aliases: tuple[str, ...] = ()
 
-    # Normalize user input
-    command = " ".join(command.strip().lower().split())
-    command = command.rstrip("?!.,")
-    
-    # Greetings
-    if command in ("hello", "hi", "hey", "hii", "hiii"):
-        return "Hello! How can I help you?"
 
-    # General conversation
-    elif command in ("how are you", "how are you doing"):
-        return "I am doing great! Thanks for asking."
+# Greeting handler
+def handle_greeting() -> str:
+    return "Hello! How can I help you?"
 
-    elif command in ("who are you", "what is your name"):
-        return "I am SHIVA, your personal virtual assistant."
 
-    elif command in ("thank you", "thanks", "thankyou"):
-        return "You're welcome! Always happy to help."
+# Conversation handlers
+def handle_how_are_you() -> str:
+    return "I am doing great! Thanks for asking."
 
-    # Date and time
-    elif command == "time":
-        current_time = datetime.now().strftime("%I:%M:%S %p")
-        return f"The current time is {current_time}."
 
-    elif command == "date":
-        current_date = datetime.now().strftime("%d %B %Y")
-        return f"Today's date is {current_date}."
+def handle_identity() -> str:
+    return "I am SHIVA, your personal virtual assistant."
 
-    # Help
-    elif command == "help":
-        return (
-            "Available commands:\n"
-            "  hello       - Greet SHIVA\n"
-            "  how are you - Ask how SHIVA is doing\n"
-            "  who are you - Know about SHIVA\n"
-            "  thank you   - Thank SHIVA\n"
-            "  time        - Check current time\n"
-            "  date        - Check today's date\n"
-            "  help        - Display available commands\n"
-            "  exit        - Close SHIVA"
+
+def handle_thank_you() -> str:
+    return "You're welcome! Always happy to help."
+
+
+# Time handler
+def handle_time() -> str:
+    current_time = datetime.now().strftime("%I:%M:%S %p")
+    return f"The current time is {current_time}."
+
+
+# Date handler
+def handle_date() -> str:
+    current_date = datetime.now().strftime("%d %B %Y")
+    return f"Today's date is {current_date}."
+
+
+# Help handler
+def handle_help() -> str:
+    lines = ["Available commands:"]
+
+    for name, command in COMMAND_REGISTRY.items():
+        aliases = ""
+
+        if command.aliases:
+            aliases = f" ({', '.join(command.aliases)})"
+
+        lines.append(
+            f"  {name}{aliases} - {command.description}"
         )
 
-    # Unknown commands
-    else:
-        return "Sorry, I don't understand that command yet."
+    lines.append("  exit, quit, bye - Close SHIVA")
+
+    return "\n".join(lines)
+
+
+# Central command registry
+COMMAND_REGISTRY: dict[str, Command] = {
+
+    "hello": Command(
+        handler=handle_greeting,
+        description="Greet SHIVA",
+        aliases=("hi", "hey", "hii", "hiii")
+    ),
+
+    "how are you": Command(
+        handler=handle_how_are_you,
+        description="Ask SHIVA how it is doing",
+        aliases=("how are you doing",)
+    ),
+
+    "who are you": Command(
+        handler=handle_identity,
+        description="Know about SHIVA",
+        aliases=("what is your name",)
+    ),
+
+    "thank you": Command(
+        handler=handle_thank_you,
+        description="Thank SHIVA",
+        aliases=("thanks", "thankyou")
+    ),
+
+    "time": Command(
+        handler=handle_time,
+        description="Check current time"
+    ),
+
+    "date": Command(
+        handler=handle_date,
+        description="Check today's date"
+    ),
+
+    "help": Command(
+        handler=handle_help,
+        description="Display available commands"
+    )
+}
+
+
+# Build command lookup dictionary
+def build_command_lookup() -> dict[str, Callable[[], str]]:
+
+    lookup = {}
+
+    for name, command in COMMAND_REGISTRY.items():
+
+        lookup[name] = command.handler
+
+        for alias in command.aliases:
+            lookup[alias] = command.handler
+
+    return lookup
+
+
+# Create the lookup dictionary
+COMMAND_LOOKUP = build_command_lookup()
+
+
+# Process user commands
+def process_command(command: str) -> str:
+
+    command = " ".join(command.strip().lower().split())
+    command = command.rstrip("?!.,")
+
+    handler = COMMAND_LOOKUP.get(command)
+
+    if handler is not None:
+        return handler()
+
+    return "Sorry, I don't understand that command yet."
