@@ -7,6 +7,7 @@ Description: Basic command-line personal assistant.
 """
 
 from shiva.core.command_handler import process_command
+from shiva.utils.logger import setup_logging
 
 
 def welcome():
@@ -23,6 +24,9 @@ def welcome():
 def main():
     """Main application loop."""
 
+    logger = setup_logging()
+    logger.info("SHIVA started.")
+
     welcome()
 
     while True:
@@ -32,16 +36,24 @@ def main():
 
         except (KeyboardInterrupt, EOFError):
             print("\nSHIVA: Goodbye! Have a great day.")
+            logger.info("SHIVA stopped by user interruption.")
             break
 
         if user_input.strip().lower() in ("exit", "quit", "bye"):
             print("SHIVA: Goodbye! Have a great day.")
+            logger.info("SHIVA shut down normally.")
             break
 
         if not user_input.strip():
             continue
 
-        response = process_command(user_input)
+        try:
+            response = process_command(user_input)
+
+        except Exception:
+            logger.exception("Command processing failed.")
+            print("SHIVA: Something went wrong. Please try again.\n")
+            continue
 
         print(f"SHIVA: {response}\n")
 

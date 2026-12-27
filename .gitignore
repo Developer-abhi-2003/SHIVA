@@ -26,3 +26,9 @@ htmlcov/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Application logs
+logs/
+
+# Pytest cache
+.pytest_cache/
