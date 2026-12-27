@@ -32,3 +32,9 @@ logs/
 
 # Pytest cache
 .pytest_cache/
+
+# Personal voice recordings
+recordings/
+
+# Speech recognition models
+models/

@@ -94,9 +94,10 @@ COMMAND_REGISTRY: dict[str, Command] = {
     ),
 
     "time": Command(
-        handler=handle_time,
-        description="Check current time"
-    ),
+    handler=handle_time,
+    description="Check current time",
+    aliases=("what time is it", "tell me the time")
+),
 
     "date": Command(
         handler=handle_date,
