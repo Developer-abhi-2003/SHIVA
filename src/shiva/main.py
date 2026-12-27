@@ -11,6 +11,7 @@ from pathlib import Path
 from shiva.core.command_handler import process_command
 from shiva.speech.microphone import record_audio
 from shiva.speech.speech_to_text import transcribe_audio
+from shiva.speech.text_to_speech import speak_text
 from shiva.utils.logger import setup_logging
 
 
@@ -50,6 +51,15 @@ def get_voice_command(logger) -> str:
     return recognized_text
 
 
+def speak_response(message: str, logger) -> None:
+    """Speak SHIVA's response without interrupting text output."""
+
+    try:
+        speak_text(message)
+
+    except Exception:
+        logger.exception("Text-to-speech failed.")
+
 def main():
     """Main application loop."""
 
@@ -81,7 +91,6 @@ def main():
             print("SHIVA: Goodbye! Have a great day.")
             logger.info("SHIVA shut down normally.")
             break
-
         try:
             response = process_command(user_input)
 
@@ -91,6 +100,7 @@ def main():
             continue
 
         print(f"SHIVA: {response}\n")
+        speak_response(response, logger)
 
 
 if __name__ == "__main__":
