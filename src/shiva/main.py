@@ -6,11 +6,12 @@ Version: 0.1
 Description: Basic command-line personal assistant.
 """
 
-from datetime import datetime
+from shiva.core.command_handler import process_command
 
 
-# Display the welcome message
 def welcome():
+    """Display SHIVA's welcome message."""
+
     print("=" * 45)
     print("       SHIVA PERSONAL ASSISTANT")
     print("  Smart Human Interaction & Voice Assistant")
@@ -19,38 +20,8 @@ def welcome():
     print("Type 'help' to see available commands.\n")
 
 
-# Process the user's command
-def process_command(command: str) -> str:
-
-    command = command.strip().lower()
-
-    if command in ("hello", "hi", "hey"):
-        return "Hello! How can I help you?"
-
-    elif command == "time":
-        current_time = datetime.now().strftime("%I:%M:%S %p")
-        return f"The current time is {current_time}."
-
-    elif command == "date":
-        current_date = datetime.now().strftime("%d %B %Y")
-        return f"Today's date is {current_date}."
-
-    elif command == "help":
-        return (
-            "Available commands:\n"
-            "  hello - Greet SHIVA\n"
-            "  time  - Check current time\n"
-            "  date  - Check today's date\n"
-            "  help  - Display available commands\n"
-            "  exit  - Close SHIVA"
-        )
-
-    else:
-        return "Sorry, I don't understand that command yet."
-
-
-# Main application
 def main():
+    """Main application loop."""
 
     welcome()
 
@@ -75,6 +46,5 @@ def main():
         print(f"SHIVA: {response}\n")
 
 
-# Program entry point
 if __name__ == "__main__":
     main()
