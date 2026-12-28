@@ -7,8 +7,9 @@ Handles commands through a structured command registry.
 from datetime import datetime
 from dataclasses import dataclass
 from collections.abc import Callable
-from shiva.skills.app_launcher import open_application
-
+from shiva.skills.app_launcher import APPLICATIONS, open_application
+from shiva.skills.website_launcher import WEBSITES, open_website
+from shiva.skills.music_launcher import SONGS, play_song
 
 # Define the structure of a command
 @dataclass(frozen=True)
@@ -70,7 +71,16 @@ def handle_help() -> str:
     lines.append(
         "  Approved applications: notepad, calculator, paint"
     )
+    lines.append("  open <website> - Open an approved website")
+    lines.append("  go to <website> - Navigate to an approved website")
+    lines.append("  visit <website> - Open an approved website")
+    lines.append(
+        "  Approved websites: google, youtube, github, chatgpt, wikipedia"
+    )
 
+    lines.append("  play <song> - Play an approved song on YouTube")
+    lines.append("  play a romantic song - Play Gehra Hua")
+    lines.append("  Approved songs: Gehra Hua")
     return "\n".join(lines)
 
 
@@ -140,29 +150,61 @@ COMMAND_LOOKUP = build_command_lookup()
 
 # Process user commands
 
+
+
 def process_command(command: str) -> str:
     """Normalize and process user commands."""
 
     command = " ".join(command.strip().lower().split())
-    command = command.rstrip("?!.")
+    command = command.rstrip("?!.,")
+
+    # Handle incomplete music commands.
+    if command in ("play", "listen to"):
+        return play_song(command)
+
+    # Handle direct approved song names.
+    if command in SONGS:
+        return play_song(command)
+
+    # Handle approved songs with command prefixes.
+    song_request = ""
+
+    if command.startswith("play "):
+        song_request = command[len("play "):].strip()
+
+    elif command.startswith("listen to "):
+        song_request = command[len("listen to "):].strip()
+
+    if song_request in SONGS:
+        return play_song(command)
 
     # Handle incomplete application commands.
     if command in ("open", "launch", "start"):
         return "Please specify an application name."
 
-    # Handle application-launching commands.
+    # Handle incomplete website commands.
+    if command in ("go to", "visit"):
+        return open_website(command)
+
+    # Handle direct website names.
+    if command in WEBSITES:
+        return open_website(command)
+
+    # Handle website navigation prefixes.
+    if command.startswith(("go to ", "visit ")):
+        return open_website(command)
+
+    # Handle open, launch and start commands.
     if command.startswith(("open ", "launch ", "start ")):
+        target = command.split(maxsplit=1)[1]
+
+        if target in WEBSITES:
+            return open_website(command)
+
         return open_application(command)
 
     # Handle direct application names.
-    if command in (
-        "notepad",
-        "text editor",
-        "calculator",
-        "calc",
-        "paint",
-        "mspaint",
-    ):
+    if command in APPLICATIONS:
         return open_application(command)
 
     # Handle existing registered commands.
